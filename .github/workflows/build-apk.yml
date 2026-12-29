@@ -30,7 +30,6 @@ jobs:
       - name: Install Android SDK Tools
         run: |
           sdkmanager --install "platform-tools"
-          sdkmanager --list_installed
 
       - name: Set Up Gradle
         uses: gradle/actions/setup-gradle@v4

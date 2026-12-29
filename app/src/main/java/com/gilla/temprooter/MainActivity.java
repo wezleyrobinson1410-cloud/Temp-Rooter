@@ -1,14 +1,13 @@
-package com.gilla.temprooter;
+package com.parrotx2.temprooter;
 
 import android.app.Activity;
-import android.os.Bundle;
 import android.os.Build;
+import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
+import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -18,21 +17,19 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
 
-    int bg = Color.rgb(13, 15, 20);
-    int panel = Color.rgb(25, 28, 36);
-    int orange = Color.rgb(255, 132, 52);
-    int white = Color.WHITE;
-    int muted = Color.rgb(165, 171, 185);
-    int green = Color.rgb(90, 220, 145);
+    private final int BG = Color.rgb(13, 15, 20);
+    private final int PANEL = Color.rgb(25, 29, 37);
+    private final int ORANGE = Color.rgb(255, 132, 52);
+    private final int WHITE = Color.WHITE;
+    private final int MUTED = Color.rgb(165, 171, 185);
+    private final int GREEN = Color.rgb(90, 220, 145);
 
-    TextView connectionStatus;
-    TextView rootStatus;
-    TextView console;
-    EditText ipInput;
-    EditText portInput;
-    EditText codeInput;
-
-    LinearLayout content;
+    private LinearLayout content;
+    private TextView pageTitle;
+    private TextView console;
+    private TextView connection;
+    private TextView rootStatus;
+    private EditText pairingCode;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -43,102 +40,74 @@ public class MainActivity extends Activity {
             WindowManager.LayoutParams.FLAG_FULLSCREEN
         );
 
-        buildInterface();
+        buildLayout();
+        showPage("Dashboard");
     }
 
-    int dp(int value) {
+    private int dp(int value) {
         return (int)(value *
             getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    GradientDrawable shape(int color, int radius) {
+    private GradientDrawable panel(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(dp(radius));
+        d.setCornerRadius(dp(12));
         return d;
     }
 
-    TextView text(String value, int size, int color) {
+    private TextView label(String value, int size, int color) {
         TextView t = new TextView(this);
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
-        t.setPadding(dp(12), dp(9), dp(12), dp(9));
+        t.setPadding(dp(12), dp(10), dp(12), dp(10));
         return t;
     }
 
-    void heading(String value) {
-        TextView t = text(value, 17, orange);
-        t.setTypeface(null, Typeface.BOLD);
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1, -2);
-
-        p.setMargins(0, dp(15), 0, dp(5));
-        content.addView(t, p);
-    }
-
-    EditText input(String hint, int type) {
-        EditText e = new EditText(this);
-        e.setSingleLine(true);
-        e.setHint(hint);
-        e.setTextColor(white);
-        e.setHintTextColor(muted);
-        e.setTextSize(14);
-        e.setInputType(type);
-        e.setPadding(dp(12), dp(8), dp(12), dp(8));
-        e.setBackground(shape(panel, 10));
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1, dp(48));
-
-        p.setMargins(0, dp(5), 0, dp(5));
-        content.addView(e, p);
-
-        return e;
-    }
-
-    Button button(String label, boolean enabled) {
+    private Button makeButton(String value) {
         Button b = new Button(this);
-        b.setText(label);
+        b.setText(value);
+        b.setTextColor(WHITE);
         b.setAllCaps(false);
-        b.setTextColor(white);
-        b.setEnabled(enabled);
         b.setBackgroundTintList(
-            android.content.res.ColorStateList.valueOf(
-                enabled ? orange : Color.rgb(65, 68, 76)
-            )
+            android.content.res.ColorStateList.valueOf(ORANGE)
         );
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1, dp(48));
-
-        p.setMargins(0, dp(5), 0, dp(5));
-        content.addView(b, p);
 
         return b;
     }
 
-    void buildInterface() {
+    private void buildLayout() {
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(bg);
-        root.setPadding(dp(16), dp(12), dp(16), dp(10));
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setBackgroundColor(BG);
 
-        LinearLayout top = new LinearLayout(this);
-        top.setOrientation(LinearLayout.VERTICAL);
-        top.setPadding(dp(5), dp(3), dp(5), dp(8));
+        LinearLayout sidebar = new LinearLayout(this);
+        sidebar.setOrientation(LinearLayout.VERTICAL);
+        sidebar.setPadding(dp(8), dp(12), dp(8), dp(8));
+        sidebar.setBackgroundColor(Color.rgb(19, 21, 27));
 
-        TextView brand = text("PARROTX2", 27, white);
+        TextView brand = label("PARROTX2", 19, ORANGE);
         brand.setTypeface(null, Typeface.BOLD);
-        top.addView(brand);
+        sidebar.addView(brand);
 
-        top.addView(text(
-            "TEMP ROOTER  /  QUEST DEVICE CONSOLE",
-            11, orange
+        addNav(sidebar, "Dashboard");
+        addNav(sidebar, "Pairing");
+        addNav(sidebar, "Root Status");
+        addNav(sidebar, "Terminal");
+        addNav(sidebar, "Settings");
+
+        root.addView(sidebar, new LinearLayout.LayoutParams(
+            dp(155), -1
         ));
 
-        root.addView(top);
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setPadding(dp(12), dp(8), dp(12), dp(8));
+
+        pageTitle = label("Dashboard", 23, WHITE);
+        pageTitle.setTypeface(null, Typeface.BOLD);
+        right.addView(pageTitle);
 
         ScrollView scroll = new ScrollView(this);
 
@@ -146,144 +115,186 @@ public class MainActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(4), dp(4), dp(4), dp(12));
 
-        heading("DEVICE INFORMATION");
-
-        TextView device = text(
-            "Model: " + Build.MODEL
-            + "\nManufacturer: " + Build.MANUFACTURER
-            + "\nAndroid: " + Build.VERSION.RELEASE
-            + "\nSDK: " + Build.VERSION.SDK_INT
-            + "\nBuild: " + Build.DISPLAY,
-            14, white
-        );
-
-        device.setBackground(shape(panel, 12));
-        content.addView(device);
-
-        heading("WIRELESS ADB PAIRING");
-
-        content.addView(text(
-            "Enter the IP address, pairing port and pairing code "
-            + "displayed in the headset's Wireless Debugging settings.",
-            13, muted
-        ));
-
-        ipInput = input(
-            "Headset IP address",
-            android.text.InputType.TYPE_CLASS_TEXT
-        );
-
-        portInput = input(
-            "Pairing port",
-            android.text.InputType.TYPE_CLASS_NUMBER
-        );
-
-        codeInput = input(
-            "Wireless pairing code",
-            android.text.InputType.TYPE_CLASS_NUMBER
-        );
-
-        Button pair = button("PAIR DEVICE", true);
-
-        connectionStatus = text(
-            "STATUS: NOT CONNECTED",
-            14, muted
-        );
-
-        connectionStatus.setBackground(shape(panel, 10));
-        content.addView(connectionStatus);
-
-        pair.setOnClickListener(v -> {
-            String ip = ipInput.getText().toString().trim();
-            String port = portInput.getText().toString().trim();
-            String code = codeInput.getText().toString().trim();
-
-            if (ip.isEmpty() || port.isEmpty() || code.isEmpty()) {
-                connectionStatus.setText(
-                    "STATUS: ENTER ALL PAIRING DETAILS"
-                );
-                return;
-            }
-
-            connectionStatus.setText(
-                "STATUS: NOT CONNECTED\n"
-                + "Pairing UI only. An ADB connection backend "
-                + "has not been implemented."
-            );
-
-            console.setText(
-                "Pairing details entered.\n"
-                + "No connection was made and no credentials "
-                + "were transmitted."
-            );
-        });
-
-        heading("ROOT STATUS");
-
-        rootStatus = text(
-            "ROOT: NOT VERIFIED",
-            15, muted
-        );
-
-        rootStatus.setBackground(shape(panel, 10));
-        content.addView(rootStatus);
-
-        Button check = button("CHECK BASIC ROOT INDICATORS", true);
-
-        check.setOnClickListener(v -> {
-            boolean found =
-                new java.io.File("/system/bin/su").exists()
-                || new java.io.File("/system/xbin/su").exists()
-                || new java.io.File("/sbin/su").exists();
-
-            rootStatus.setText(found
-                ? "ROOT: POSSIBLE INDICATOR FOUND"
-                : "ROOT: NO COMMON INDICATOR FOUND");
-
-            rootStatus.setTextColor(found ? orange : muted);
-
-            console.setText(
-                "Check complete.\n"
-                + "This basic check cannot prove whether "
-                + "root access is available."
-            );
-        });
-
-        heading("TEMPORARY ROOT");
-
-        Button tempRoot = button("TEMP ROOT  /  UNAVAILABLE", false);
-        tempRoot.setAlpha(0.55f);
-
-        content.addView(text(
-            "Disabled until a compatible method is verified "
-            + "for the exact headset software build.",
-            13, muted
-        ));
-
-        heading("TERMINAL");
-
-        console = text(
-            "PARROTX2 CONSOLE\nReady.",
-            13, green
-        );
-
-        console.setBackground(shape(Color.BLACK, 12));
-        content.addView(console);
-
         scroll.addView(content);
 
-        root.addView(scroll, new LinearLayout.LayoutParams(
-            -1, 0, 1f
+        right.addView(scroll, new LinearLayout.LayoutParams(
+            -1, 0, 1
         ));
 
-        TextView footer = text(
-            "PARROTX2  •  LOCAL DEVICE INTERFACE",
-            10, muted
-        );
-
-        footer.setGravity(Gravity.CENTER);
-        root.addView(footer);
+        root.addView(right, new LinearLayout.LayoutParams(
+            0, -1, 1
+        ));
 
         setContentView(root);
+    }
+
+    private void addNav(LinearLayout sidebar, String name) {
+        Button b = new Button(this);
+        b.setText(name);
+        b.setAllCaps(false);
+        b.setTextColor(WHITE);
+        b.setTextSize(12);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(
+                Color.rgb(35, 38, 47)
+            )
+        );
+
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, dp(45));
+
+        p.setMargins(0, dp(4), 0, dp(4));
+        sidebar.addView(b, p);
+
+        b.setOnClickListener(v -> showPage(name));
+    }
+
+    private void heading(String value) {
+        TextView t = label(value, 16, ORANGE);
+        t.setTypeface(null, Typeface.BOLD);
+
+        content.addView(t);
+    }
+
+    private void addCard(String value) {
+        TextView t = label(value, 14, WHITE);
+        t.setBackground(panel(PANEL));
+
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, -2);
+
+        p.setMargins(0, dp(4), 0, dp(4));
+        content.addView(t, p);
+    }
+
+    private void showPage(String page) {
+        content.removeAllViews();
+        pageTitle.setText(page);
+
+        switch (page) {
+            case "Dashboard":
+                heading("DEVICE INFORMATION");
+
+                addCard(
+                    "Model: " + Build.MODEL
+                    + "\nManufacturer: " + Build.MANUFACTURER
+                    + "\nAndroid: " + Build.VERSION.RELEASE
+                    + "\nSDK: " + Build.VERSION.SDK_INT
+                    + "\nBuild: " + Build.DISPLAY
+                );
+
+                heading("CONNECTION");
+                addCard("Wireless ADB: Not connected");
+
+                heading("ROOT STATUS");
+                addCard("Root: Not verified");
+
+                Button pair = makeButton("OPEN PAIRING");
+                content.addView(pair);
+                pair.setOnClickListener(v -> showPage("Pairing"));
+                break;
+
+            case "Pairing":
+                heading("WIRELESS PAIRING");
+
+                addCard(
+                    "Enter the Wi-Fi pairing code shown in "
+                    + "the headset's Wireless Debugging settings."
+                );
+
+                pairingCode = new EditText(this);
+                pairingCode.setSingleLine(true);
+                pairingCode.setHint("Wi-Fi pairing code");
+                pairingCode.setTextColor(WHITE);
+                pairingCode.setHintTextColor(MUTED);
+                pairingCode.setBackground(panel(PANEL));
+                pairingCode.setPadding(dp(12), dp(8), dp(12), dp(8));
+
+                content.addView(pairingCode);
+
+                Button pairButton = makeButton("PAIR DEVICE");
+                content.addView(pairButton);
+
+                connection = label(
+                    "STATUS: NOT CONNECTED", 14, MUTED
+                );
+                content.addView(connection);
+
+                pairButton.setOnClickListener(v -> {
+                    if (pairingCode.getText().toString().trim().isEmpty()) {
+                        connection.setText("Enter a pairing code first.");
+                    } else {
+                        connection.setText(
+                            "PAIRING NOT IMPLEMENTED\n"
+                            + "No ADB connection was made."
+                        );
+                    }
+                });
+
+                addCard(
+                    "This prototype does not transmit or store "
+                    + "the code. A real ADB implementation also "
+                    + "needs connection details and device authorization."
+                );
+                break;
+
+            case "Root Status":
+                heading("ROOT STATUS");
+
+                rootStatus = label(
+                    "ROOT: NOT VERIFIED", 15, MUTED
+                );
+                rootStatus.setBackground(panel(PANEL));
+                content.addView(rootStatus);
+
+                Button check = makeButton("CHECK BASIC INDICATORS");
+                content.addView(check);
+
+                check.setOnClickListener(v -> {
+                    boolean found =
+                        new java.io.File("/system/bin/su").exists()
+                        || new java.io.File("/system/xbin/su").exists()
+                        || new java.io.File("/sbin/su").exists();
+
+                    rootStatus.setText(found
+                        ? "POSSIBLE ROOT INDICATOR FOUND"
+                        : "NO COMMON ROOT INDICATOR FOUND");
+
+                    rootStatus.setTextColor(found ? ORANGE : MUTED);
+                });
+
+                addCard(
+                    "This check is not proof of root access "
+                    + "and cannot verify a temporary root exploit."
+                );
+
+                Button tempRoot = makeButton("TEMP ROOT UNAVAILABLE");
+                tempRoot.setEnabled(false);
+                tempRoot.setAlpha(0.5f);
+                content.addView(tempRoot);
+                break;
+
+            case "Terminal":
+                heading("CONSOLE");
+
+                console = label(
+                    "PARROTX2 CONSOLE\nReady.\n"
+                    + "No device commands have been run.",
+                    13, GREEN
+                );
+
+                console.setBackground(panel(Color.BLACK));
+                content.addView(console);
+                break;
+
+            case "Settings":
+                heading("SETTINGS");
+                addCard("App: ParrotX2 Temp Rooter");
+                addCard("Package: com.parrotx2.temprooter");
+                addCard("Mode: Interface prototype");
+                addCard("ADB pairing: Not implemented");
+                break;
+        }
     }
 }

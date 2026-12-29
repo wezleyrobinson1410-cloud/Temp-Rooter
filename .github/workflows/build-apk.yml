@@ -1,24 +1,29 @@
-name: Build Gilla Temp Rooter
+name: Build ParrotX2 Temp Rooter
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main, master]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -26,10 +31,21 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Rename APK
+        run: |
+          mkdir -p output
+          cp app/build/outputs/apk/debug/app-debug.apk "output/ParrotX2 Temp Rooter.apk"
+
+      - name: Create project ZIP
+        run: |
+          zip -r "output/ParrotX2 Temp Rooter.zip" . \
+            -x ".git/*" "*/build/*" ".gradle/*" "output/*"
+
+      - name: Upload APK and ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Gilla-Temp-Rooter
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ParrotX2 Temp Rooter
+          path: output/*
+          if-no-files-found: error

@@ -1,4 +1,3 @@
-```java
 package com.parrotx2.temprooter;
 
 import android.app.Activity;
@@ -244,4 +243,3 @@ public class MainActivity extends Activity {
                 .append("\n");
     }
 }
-```

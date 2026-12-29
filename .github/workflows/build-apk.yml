@@ -26,6 +26,8 @@ jobs:
 
       - name: Set Up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Install Android SDK Tools
         run: |

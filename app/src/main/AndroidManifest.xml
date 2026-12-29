@@ -1,15 +1,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="Gilla Temp Rooter">
+        android:label="ParrotX2 Temp Rooter"
+        android:usesCleartextTraffic="false">
+
         <activity
-            android:name=".MainActivity"
+            android:name="com.parrotx2.temprooter.MainActivity"
             android:exported="true"
             android:screenOrientation="landscape">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
     </application>
 </manifest>

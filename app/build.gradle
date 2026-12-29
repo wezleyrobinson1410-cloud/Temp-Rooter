@@ -3,14 +3,14 @@ plugins {
 }
 
 android {
-    namespace 'com.gilla.temprooter'
+    namespace 'com.parrotx2.temprooter'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.gilla.temprooter'
+        applicationId 'com.parrotx2.temprooter'
         minSdk 23
         targetSdk 32
-        versionCode 1
-        versionName '0.1'
+        versionCode 2
+        versionName '1.0'
     }
 }
